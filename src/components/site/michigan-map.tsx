@@ -54,6 +54,10 @@ export function MichiganMap({ selected, onSelect, metric, onMetricChange }: Prop
   const nums = Object.values(values);
   const min = hasData ? Math.min(...nums) : 0;
   const max = hasData ? Math.max(...nums) : 1;
+  // Name the counties at each end of the scale (stored values only).
+  const nameAt = (v: number) => counties.find((c) => values[c.fips] === v)?.name ?? null;
+  const lowName = hasData ? nameAt(min) : null;
+  const highName = hasData ? nameAt(max) : null;
 
   const fillFor = (fips: string, name: string) => {
     const v = values[fips];
@@ -190,18 +194,32 @@ export function MichiganMap({ selected, onSelect, metric, onMetricChange }: Prop
       <div className="mt-3 border-t pt-3">
         <p className="text-sm font-semibold">{active.label} by county</p>
         {hasData ? (
-          <div className="mt-2 flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">{fmt(min)}</span>
-            <div
-              className="h-2 flex-1 rounded"
-              style={{
-                background: "linear-gradient(90deg, oklch(0.95 0.03 55), oklch(0.5 0.18 55))",
-              }}
-            />
-            <span className="text-xs text-muted-foreground">
-              {fmt(max)} {active.unit}
-            </span>
-          </div>
+          <>
+            <div className="mt-2 flex items-center gap-2">
+              <div className="text-left text-xs leading-tight">
+                <div className="font-semibold text-foreground">{fmt(min)}%</div>
+                <div className="text-muted-foreground">
+                  Lowest county{lowName ? `: ${lowName}` : ""}
+                </div>
+              </div>
+              <div
+                className="h-2 flex-1 rounded"
+                style={{
+                  background: "linear-gradient(90deg, oklch(0.95 0.03 55), oklch(0.5 0.18 55))",
+                }}
+              />
+              <div className="text-right text-xs leading-tight">
+                <div className="font-semibold text-foreground">{fmt(max)}%</div>
+                <div className="text-muted-foreground">
+                  Highest county{highName ? `: ${highName}` : ""}
+                </div>
+              </div>
+            </div>
+            <p className="mt-1 text-center text-xs text-muted-foreground">
+              Share of household income spent on home energy, by county. The state’s goal for
+              income-constrained households is 6%.
+            </p>
+          </>
         ) : isBurden && burdenQuery.isPending ? (
           <p role="status" className="mt-1 text-sm text-muted-foreground">
             Loading county energy burden…

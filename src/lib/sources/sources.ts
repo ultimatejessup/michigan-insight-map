@@ -54,6 +54,16 @@ export const STATIC_SOURCES: {
         note: "County energy burden by household income bracket.",
         url: "https://data.openei.org/submissions/6219",
       },
+      {
+        name: "Michigan Public Service Commission: 6% energy burden goal (June 11, 2026)",
+        note: "The state goal used as the yardstick next to county energy burden.",
+        url: "https://www.michigan.gov/mpsc/commission/news-releases/2026/06/11/mpsc-sets-goal-to-lower-energy-burden-on-low-income-households",
+      },
+      {
+        name: "U.S. Department of Health and Human Services: 2026 poverty guidelines",
+        note: "Used by the income band finder to place a household in an income row.",
+        url: "https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines",
+      },
     ],
   },
   {

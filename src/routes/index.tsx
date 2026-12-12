@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { counties } from "@/data/utility-data";
 import { MichiganMap } from "@/components/site/michigan-map";
 import { DetailsPanel } from "@/components/site/details-panel";
 import { Button } from "@/components/ui/button";
@@ -13,12 +14,22 @@ export const Route = createFileRoute("/")({
       "Michigan Utility Watch — Utility Rate Tracker",
       "See what Michigan households pay for electric, natural gas, water and broadband, county by county.",
     ),
+  validateSearch: (search: Record<string, unknown>): { county?: string } => {
+    const c = search["county"];
+    return typeof c === "string" && c.length <= 40 ? { county: c } : {};
+  },
   component: TrackerPage,
 });
 
 function TrackerPage() {
   // null = statewide view (no county selected)
+  const search = Route.useSearch();
   const [county, setCounty] = useState<string | null>(null);
+  // A link such as /?county=Macomb#energy-burden opens that county. Only real county names count.
+  useEffect(() => {
+    const match = counties.find((c) => c.name === search.county);
+    if (match) setCounty(match.name);
+  }, [search.county]);
   const [metric, setMetric] = useState<MapMetricKey>("burden");
 
   return (
@@ -54,7 +65,7 @@ function TrackerPage() {
             />
           </div>
           <div className="lg:sticky lg:top-24">
-            <DetailsPanel county={county} />
+            <DetailsPanel county={county} onCountySelect={setCounty} />
           </div>
         </div>
       </section>

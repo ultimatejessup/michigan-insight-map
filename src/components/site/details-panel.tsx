@@ -5,6 +5,8 @@ import { CountyProfileCard } from "./county-profile-card";
 import { EnergyBurdenSection } from "./energy-burden-section";
 import { ProvidersSection } from "./providers-section";
 import { RaceReferenceSection } from "./race-reference-section";
+import { EnergyBurdenDefinition } from "./energy-burden-definition";
+import { IncomeBandFinder, useFinderState } from "./income-band-finder";
 import { RateActionsSection } from "./rate-actions-section";
 import { BroadbandCard, LeadLinesCard, WaterCard } from "./snapshot-cards";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,8 +25,15 @@ const TABS = [
 
 type TabKey = (typeof TABS)[number]["key"];
 
-export function DetailsPanel({ county }: { county: string | null }) {
+export function DetailsPanel({
+  county,
+  onCountySelect,
+}: {
+  county: string | null;
+  onCountySelect: (county: string | null) => void;
+}) {
   const [tab, setTab] = useState<TabKey>("electric");
+  const [finder, setFinder] = useFinderState();
   const place = county === null ? "Michigan (statewide)" : `${county} County`;
   return (
     <div className="rounded-lg border bg-card p-4 shadow-card sm:p-6">
@@ -33,6 +42,28 @@ export function DetailsPanel({ county }: { county: string | null }) {
           ? "Showing all of Michigan. Select a county on the map to see local figures."
           : `Showing figures for ${county} County.`}
       </p>
+
+      {county === null ? (
+        <div className="mt-4 rounded-lg border bg-surface p-4">
+          <h2 className="font-display text-base font-bold">Start here: what is energy burden?</h2>
+          <div className="mt-2">
+            <EnergyBurdenDefinition />
+          </div>
+          <p className="mt-3 text-sm font-semibold text-foreground">
+            Choose your county on the map or in the list to see local figures, or find your income
+            band below.
+          </p>
+          <div className="mt-3">
+            <IncomeBandFinder
+              idPrefix="start"
+              county={county}
+              onCountyChange={onCountySelect}
+              state={finder}
+              onStateChange={setFinder}
+            />
+          </div>
+        </div>
+      ) : null}
 
       {tab === "electric" && <ElectricScopeNote county={county} />}
 
@@ -66,7 +97,13 @@ export function DetailsPanel({ county }: { county: string | null }) {
 
       <div className="mt-6 space-y-6 border-t pt-6">
         <RateActionsSection county={county} />
-        <EnergyBurdenSection county={county} place={place} />
+        <EnergyBurdenSection
+          county={county}
+          place={place}
+          onCountySelect={onCountySelect}
+          finder={finder}
+          onFinderChange={setFinder}
+        />
         <RaceReferenceSection />
       </div>
     </div>

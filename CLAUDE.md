@@ -42,6 +42,15 @@ The explainer originally sent reviewed bill text to an AI gateway. On Nov 18 the
 - `src/lib/water/service-lines.ts` + `/water-service-lines` (statewide searchable list with CSV download, footer "Lead Lines") + Lead service lines card in `snapshot-cards.tsx`: EGLE DSMI counts (`water_service_line_inventory`, March 2025, 1,383 supplies; blanks stay blank, shown "not reported"; nothing summed). County placement reads `water_service_line_county` (name matches one city/township only; villages, authorities and ambiguous names appear on the statewide list only). Both tables need owner review/apply: `supabase/migrations-for-review/2026-11-17_water_service_line_inventory.sql`, `..._water_service_line_county_crosswalk.sql`; the load is `load.sql`. Tests: `bun test tests/service-lines.test.ts`.
 - Water and Broadband tabs (restored Nov 18) hold the cards in `snapshot-cards.tsx`; there is no card strip above the tabs any more.
 
+## Energy burden reading aids (Dec 11, branch `energy-burden-yardstick`, not yet merged)
+- One term only: **energy burden** (never "utility burden"). `energy-burden-definition.tsx` holds the shared plain-language definition and the MPSC 6% goal (4% electric + 2% gas, June 11, 2026, Case U-20757).
+- `src/lib/census/burden-guide.ts` (tests: `bun test tests/burden-guide.test.ts`): 2026 HHS poverty guidelines (48 states + DC), percent-of-poverty to LEAD bracket, county yardstick sentence, sorted county list, resident's own share of income. 6.0% exactly counts as "at or below". The 2022 LEAD brackets are read against 2026 guidelines; the finder says rows are modeled averages.
+- County view: yardstick sentence, "Versus 6% goal" column, and the income band finder (`income-band-finder.tsx`) that highlights the resident's row. Statewide view: "Start here" card plus a sorted list of stored county figures (no statewide average is computed because none is stored). Map legend names the lowest and highest county.
+- Bill check Step 4 reuses the finder after the explanation. Bill amounts are never used; the optional monthly spend is the resident's own typed number. Income and spend stay in the browser and are never stored or sent.
+- Deep link `/?county=Macomb#energy-burden` opens a county (only exact county names are accepted).
+- Update the poverty table each January from aspe.hhs.gov.
+- Not verified in a browser: dependencies could not be installed in the build session (package proxy blocked), so run `bun install`, `bun run build` and a visual pass before merging.
+
 ## Limits and outstanding work
 - Notices are basic site statements, not a comprehensive legal privacy policy, lawyer-reviewed terms or a verified licensing agreement. 
 - Existing Supabase project `uxiacizacttosfxolajq` must be connected by the owner; do not create a replacement. Inspect and list tables/columns to the owner before writing data reads. Reuse existing tables; show any requested migration for review before applying it.

@@ -9,6 +9,8 @@ import { pageHead } from "@/lib/seo";
 import { describeCounts, redactBillText, type PiiCounts } from "@/lib/bill/redact";
 import { analyzeBill, type BillAnalysis } from "@/lib/bill/analyze";
 import { SOURCES, type SourceKey } from "@/lib/bill/glossary";
+import { IncomeBandFinder, useFinderState } from "@/components/site/income-band-finder";
+import { EnergyBurdenDefinition } from "@/components/site/energy-burden-definition";
 
 export const Route = createFileRoute("/bill-check")({
   head: () =>
@@ -237,6 +239,8 @@ function Explanation({ analysis, onBack }: { analysis: BillAnalysis; onBack: () 
 
 function BillCheckPage() {
   const [step, setStep] = useState<Step>("choose");
+  const [county, setCounty] = useState<string | null>(null);
+  const [finder, setFinder] = useFinderState();
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<{ message: string; fraction?: number | undefined }>({
     message: "",
@@ -528,6 +532,31 @@ function BillCheckPage() {
 
       {/* Step 3 */}
       {analysis ? <Explanation analysis={analysis} onBack={() => setAnalysis(null)} /> : null}
+
+      {analysis ? (
+        <section aria-labelledby="step4" className="mt-8 rounded-lg border bg-card p-6 shadow-card">
+          <h2 id="step4" className="text-xl font-bold text-primary">
+            Step 4 · See how energy costs compare with your income
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            A bill shows what you owe. Energy burden shows what share of your income it takes. Your
+            bill’s amounts are not used here; enter your own numbers below.
+          </p>
+          <div className="mt-3">
+            <EnergyBurdenDefinition />
+          </div>
+          <div className="mt-4">
+            <IncomeBandFinder
+              idPrefix="bill"
+              county={county}
+              onCountyChange={setCounty}
+              state={finder}
+              onStateChange={setFinder}
+              tableLink="tracker"
+            />
+          </div>
+        </section>
+      ) : null}
 
       <p className="mt-10 text-base">
         Want your experience counted?{" "}
