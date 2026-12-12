@@ -34,6 +34,7 @@ export function DetailsPanel({
 }) {
   const [tab, setTab] = useState<TabKey>("electric");
   const [finder, setFinder] = useFinderState();
+  const [band, setBand] = useState<string | null>(null);
   const place = county === null ? "Michigan (statewide)" : `${county} County`;
   return (
     <div className="rounded-lg border bg-card p-4 shadow-card sm:p-6">
@@ -53,17 +54,20 @@ export function DetailsPanel({
             Choose your county on the map or in the list to see local figures, or find your income
             band below.
           </p>
-          <div className="mt-3">
-            <IncomeBandFinder
-              idPrefix="start"
-              county={county}
-              onCountyChange={onCountySelect}
-              state={finder}
-              onStateChange={setFinder}
-            />
-          </div>
         </div>
       ) : null}
+
+      {/* One finder, always in this spot, so it stays put when a county is chosen. */}
+      <div className="mt-4">
+        <IncomeBandFinder
+          idPrefix="finder"
+          county={county}
+          onCountyChange={onCountySelect}
+          state={finder}
+          onStateChange={setFinder}
+          onBandChange={setBand}
+        />
+      </div>
 
       {tab === "electric" && <ElectricScopeNote county={county} />}
 
@@ -101,8 +105,7 @@ export function DetailsPanel({
           county={county}
           place={place}
           onCountySelect={onCountySelect}
-          finder={finder}
-          onFinderChange={setFinder}
+          band={band}
         />
         <RaceReferenceSection />
       </div>

@@ -11,7 +11,7 @@ import {
   POVERTY_SOURCE,
   POVERTY_YEAR,
   bracketKeyForPercent,
-  goalStatus,
+  goalPhrase,
   percentOfPoverty,
   personalBurden,
   povertyGuideline,
@@ -224,9 +224,7 @@ export function IncomeBandFinder({
                 {result.row.burdenPct.toFixed(1)}%
               </strong>{" "}
               of their income on home energy, on average.{" "}
-              {goalStatus(result.row.burdenPct) === "above"
-                ? `That is above the state’s ${MPSC_GOAL_PCT}% goal.`
-                : `That is at or below the state’s ${MPSC_GOAL_PCT}% goal.`}{" "}
+              {`That is ${goalPhrase(result.row.burdenPct)}.`}{" "}
               <span className="text-muted-foreground">
                 Modeled average for {result.data.dataYear}; your own bills may be higher or lower.
               </span>
@@ -238,10 +236,7 @@ export function IncomeBandFinder({
               <strong className="font-display text-base text-primary">
                 {result.mine.sharePct.toFixed(1)}%
               </strong>{" "}
-              of your income.{" "}
-              {result.mine.status === "above"
-                ? `That is above the ${MPSC_GOAL_PCT}% goal.`
-                : `That is at or below the ${MPSC_GOAL_PCT}% goal.`}{" "}
+              of your income. {`That is ${goalPhrase(result.mine.sharePct)}.`}{" "}
               <span className="text-muted-foreground">
                 This uses only the numbers you typed. It is not a site figure.
               </span>

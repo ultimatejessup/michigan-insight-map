@@ -4,12 +4,11 @@ import { burdenForCounty, fetchEnergyBurden } from "@/lib/census/energy-burden";
 import {
   BRACKET_LABEL,
   MPSC_GOAL_PCT,
-  goalStatus,
+  goalComparison,
   rankCounties,
   yardstickFor,
   yardstickSentence,
 } from "@/lib/census/burden-guide";
-import { IncomeBandFinder, type FinderState } from "./income-band-finder";
 import { ACS_SOURCE, fetchCountyProfiles, profileForCounty } from "@/lib/census/county-profile";
 import { SourceLine } from "./source-line";
 
@@ -24,20 +23,13 @@ type Props = {
   county: string | null;
   place: string;
   onCountySelect: (county: string | null) => void;
-  finder: FinderState;
-  onFinderChange: (s: FinderState) => void;
+  /** LEAD bracket key of the resident's income band, set by the finder at the top of the panel. */
+  band: string | null;
 };
 
 const SHOW_FIRST = 10;
 
-export function EnergyBurdenSection({
-  county,
-  place,
-  onCountySelect,
-  finder,
-  onFinderChange,
-}: Props) {
-  const [band, setBand] = useState<string | null>(null);
+export function EnergyBurdenSection({ county, place, onCountySelect, band }: Props) {
   const [showAll, setShowAll] = useState(false);
   const query = useQuery({
     queryKey: ["energy-burden"],
@@ -151,11 +143,11 @@ export function EnergyBurdenSection({
                         {b.households === null ? "Not available" : nf.format(b.households)}
                       </td>
                       <td className="py-1 text-xs font-semibold">
-                        {goalStatus(b.burdenPct) === "above"
-                          ? "Above goal"
-                          : goalStatus(b.burdenPct) === "at-or-below"
-                            ? "At or below"
-                            : "Not available"}
+                        {b.burdenPct === null
+                          ? "Not available"
+                          : { below: "Below goal", at: "At goal", above: "Above goal" }[
+                              goalComparison(b.burdenPct)
+                            ]}
                         {band === b.bracket ? " · your row" : ""}
                       </td>
                     </tr>
@@ -171,16 +163,6 @@ export function EnergyBurdenSection({
             fuels, so read the comparison as a guide.
           </p>
           <SourceLine source={source} />
-          <div className="mt-4">
-            <IncomeBandFinder
-              idPrefix="county"
-              county={county}
-              onCountyChange={onCountySelect}
-              state={finder}
-              onStateChange={onFinderChange}
-              onBandChange={setBand}
-            />
-          </div>
           {profile && profile.blackSharePct !== null && (
             <div className="mt-3 border-t pt-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">

@@ -2,6 +2,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   bracketKeyForPercent,
+  goalComparison,
+  goalPhrase,
   percentOfPoverty,
   personalBurden,
   povertyGuideline,
@@ -86,5 +88,18 @@ describe("ranking and personal share", () => {
     expect(personalBurden(200, 40000)?.status).toBe("at-or-below");
     expect(personalBurden(250, 40000)?.status).toBe("above");
     expect(personalBurden(100, 0)).toBeNull();
+  });
+});
+
+describe("goal wording", () => {
+  test("says below when clearly below, at when it rounds to 6.0, above otherwise", () => {
+    expect(goalComparison(1.4)).toBe("below");
+    expect(goalComparison(5.96)).toBe("at");
+    expect(goalComparison(6.04)).toBe("at");
+    expect(goalComparison(6.06)).toBe("above");
+    expect(goalPhrase(1.4)).toBe("below the 6% goal");
+    expect(goalPhrase(6)).toBe("right at the 6% goal");
+    expect(goalPhrase(8.4)).toBe("above the 6% goal");
+    expect(personalBurden(150, 125000)?.comparison).toBe("below");
   });
 });

@@ -65,9 +65,30 @@ export const BRACKET_LABEL: Record<string, string> = {
 
 export type GoalStatus = "above" | "at-or-below" | "unknown";
 
+/** Figures are shown to one decimal, so compare the rounded value: 6.04% shows as 6.0% and is "at". */
+const oneDecimal = (n: number) => Math.round(n * 10) / 10;
+
+export type GoalComparison = "below" | "at" | "above";
+
+export function goalComparison(pct: number): GoalComparison {
+  const r = oneDecimal(pct);
+  return r < MPSC_GOAL_PCT ? "below" : r === MPSC_GOAL_PCT ? "at" : "above";
+}
+
 export function goalStatus(burdenPct: number | null): GoalStatus {
   if (burdenPct === null) return "unknown";
-  return burdenPct > MPSC_GOAL_PCT ? "above" : "at-or-below";
+  return goalComparison(burdenPct) === "above" ? "above" : "at-or-below";
+}
+
+/** Plain wording for how a percentage compares with the goal, e.g. "below the 6% goal". */
+export function goalPhrase(pct: number): string {
+  const c = goalComparison(pct);
+  const goal = `${MPSC_GOAL_PCT}% goal`;
+  return c === "below"
+    ? `below the ${goal}`
+    : c === "at"
+      ? `right at the ${goal}`
+      : `above the ${goal}`;
 }
 
 export type Yardstick = {
@@ -144,12 +165,12 @@ export function rankCounties(
   return rows;
 }
 
-export type PersonalBurden = { sharePct: number; status: GoalStatus };
+export type PersonalBurden = { sharePct: number; status: GoalStatus; comparison: GoalComparison };
 
 /** The resident's own entries only: what they pay each month for electricity and gas, over income. */
 export function personalBurden(monthlyEnergy: number, annualIncome: number): PersonalBurden | null {
   if (!Number.isFinite(monthlyEnergy) || !Number.isFinite(annualIncome)) return null;
   if (monthlyEnergy < 0 || annualIncome <= 0) return null;
   const sharePct = ((monthlyEnergy * 12) / annualIncome) * 100;
-  return { sharePct, status: goalStatus(sharePct) };
+  return { sharePct, status: goalStatus(sharePct), comparison: goalComparison(sharePct) };
 }
