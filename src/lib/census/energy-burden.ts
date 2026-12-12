@@ -1,5 +1,6 @@
 // County energy burden from the DOE LEAD Tool, stored in energy_burden_lead_mi.
-// Stored values only: nothing is averaged, ranked or compared here.
+// Stored values only: nothing is averaged or compared here. Sorting stored county figures and
+// reading them against the state's 6% goal live in burden-guide.ts and add no new data figure.
 
 export type BurdenRow = {
   bracket: string;
